@@ -57,8 +57,8 @@ export function TeamName({
           src={flag}
           alt=""
           aria-hidden="true"
-          width={isClubLogo ? 40 : flagSize}
-          height={isClubLogo ? 40 : flagSize}
+          width={flagSize}
+          height={flagSize}
           className={cn(
             'max-h-full max-w-full object-contain mix-blend-multiply',
           )}
