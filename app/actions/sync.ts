@@ -30,7 +30,7 @@ import {
 // Protejează cota gratuită chiar dacă mai mulți useri au aplicația deschisă:
 // apelurile mai dese de atât primesc pur și simplu ultima stare, fără a mai
 // lovi API-ul.
-const MIN_INTERVAL_MS = 4 * 60 * 1000 // 4 minute
+const MIN_INTERVAL_MS = 2 * 60 * 1000 // 2 minute
 
 export interface TriggerSyncResponse {
   ran: boolean
