@@ -61,8 +61,8 @@ function StatisticsContent() {
       ) : (
         <>
           <Tabs defaultValue="general" className="w-full">
-            <TabsList className="flex w-full flex-wrap">
-              <TabsTrigger value="general" className="flex-1">
+            <TabsList className="flex w-full max-w-full flex-nowrap justify-start overflow-x-auto">
+              <TabsTrigger value="general" className="shrink-0">
                 General
               </TabsTrigger>
               {stages.map((s) => (
