@@ -758,17 +758,24 @@ export function computeStandings(
       a.name.localeCompare(b.name),
   )
 
-  // Assign shared positions: rows tied on points share the same rank.
+  // Clasamentul departajeaza mai intai dupa puncte, apoi dupa scoruri exacte.
+  // Participantii impart pozitia doar daca ambele valori sunt egale.
   let lastPoints: number | null = null
+  let lastExact: number | null = null
   let lastRank = 0
   return rows.map((row, i) => {
     let rank: number
-    if (lastPoints !== null && row.points === lastPoints) {
-      rank = lastRank // share position with previous tied row
+    if (
+      lastPoints !== null &&
+      row.points === lastPoints &&
+      row.exact === lastExact
+    ) {
+      rank = lastRank
     } else {
       rank = i + 1
       lastRank = rank
       lastPoints = row.points
+      lastExact = row.exact
     }
     return { ...row, rank }
   })
