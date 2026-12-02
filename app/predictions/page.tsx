@@ -186,9 +186,9 @@ function PredictionsContent() {
         </Card>
       ) : (
         <Tabs value={activeStage} onValueChange={setActiveStage}>
-          <TabsList className="flex w-full flex-wrap">
+          <TabsList className="flex w-full max-w-full flex-nowrap justify-start overflow-x-auto">
             {scheduler.stages.map((s) => (
-              <TabsTrigger key={s.id} value={String(s.id)} className="flex-1">
+              <TabsTrigger key={s.id} value={String(s.id)} className="shrink-0">
                 {s.short}
               </TabsTrigger>
             ))}
