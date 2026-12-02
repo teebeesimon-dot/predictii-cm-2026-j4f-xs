@@ -172,7 +172,7 @@ export async function runResultsSync(
         rebuildAffectedLeaderboardSummaries,
         rebuildEditionLeaderboardSummaries,
       } = await import('@/lib/server/leaderboard-aggregates')
-      const affectedMatches = changes.map((change) => {
+      const affectedMatches = scoreChanges.map((change) => {
         const match = firestoreMatches.find((item) => item.id === change.matchId)
         return {
           matchId: change.matchId,
@@ -201,7 +201,7 @@ export async function runResultsSync(
 
     await writeSyncStatus({
       lastRunAt: ranAt,
-      lastUpdatedCount: changes.length,
+      lastUpdatedCount: scoreChanges.length,
       lastCheckedCount: firestoreMatches.length,
       lastMessage: message,
       lastError: null,
