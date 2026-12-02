@@ -143,6 +143,9 @@ export async function runResultsSync(
     const changes = diffScores(firestoreMatches, apiMatches, {
       includeLive: options.includeLive,
     })
+    const scoreChanges = changes.filter(
+      (change) => change.fromHome !== change.toHome || change.fromAway !== change.toAway,
+    )
 
     if (changes.length > 0) {
       // Firestore acceptă maxim 500 operații per batch; avem cel mult 72 meciuri.
@@ -158,6 +161,9 @@ export async function runResultsSync(
       }
       await batch.commit()
 
+      // Statisticile clasamentului se reconstruiesc doar când se schimbă scorul,
+      // nu la fiecare actualizare de minut/status live.
+      if (scoreChanges.length > 0) {
       // Rezultatul oficial s-a schimbat: refacem statisticile doar pentru
       // participantii afectati de fiecare meci. Daca rebuild-ul punctual esueaza,
       // incercam o reconstructie completa a editiei pentru a nu lasa clasamentul
@@ -183,12 +189,15 @@ export async function runResultsSync(
           await rebuildEditionLeaderboardSummaries(editionId)
         }
       }
+      }
     }
 
     const message =
-      changes.length > 0
-        ? `Actualizat ${changes.length} meci(uri).`
-        : 'Niciun scor nou.'
+      scoreChanges.length > 0
+        ? `Scor actualizat la ${scoreChanges.length} meci(uri).`
+        : changes.length > 0
+          ? `Actualizate datele live pentru ${changes.length} meci(uri), fără schimbare de scor.`
+          : 'Niciun scor nou.'
 
     await writeSyncStatus({
       lastRunAt: ranAt,
@@ -201,7 +210,7 @@ export async function runResultsSync(
     return {
       ok: true,
       checked: firestoreMatches.length,
-      updated: changes.length,
+      updated: scoreChanges.length,
       changes,
       unmatched,
       message,
