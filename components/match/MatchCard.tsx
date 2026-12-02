@@ -164,7 +164,7 @@ export function MatchCard({
         <div
           className={cn(
             'mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3',
-            detailed && 'w-full gap-4 sm:gap-6',
+            detailed && 'w-full gap-2 sm:gap-6',
           )}
         >
           <div className="contents">
@@ -172,7 +172,7 @@ export function MatchCard({
               team={match.homeTeam}
               competition={competition}
               align="right"
-              flagSize={detailed ? 80 : 20}
+              flagSize={detailed ? 40 : 20}
               wrap
               className={cn(
                 'min-w-0 flex-1 justify-end font-heading font-bold',
