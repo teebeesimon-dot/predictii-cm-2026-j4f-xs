@@ -7,7 +7,7 @@ import { useEdition } from '@/components/edition-provider'
 import { triggerSync } from '@/app/actions/sync'
 
 // Cât de des încercăm o sincronizare cât timp aplicația e deschisă.
-const POLL_INTERVAL_MS = 10 * 60 * 1000 // 10 minute
+const POLL_INTERVAL_MS = 2 * 60 * 1000 // 2 minute
 // Considerăm un meci „în fereastră activă" din 5 min înainte de start până la
 // 3 ore după (acoperă prelungiri/penalty-uri și întârzieri de raportare).
 const PRE_KICKOFF_MS = 5 * 60 * 1000
@@ -18,6 +18,8 @@ const POST_KICKOFF_MS = 3 * 60 * 60 * 1000
 // sincronizarea de recuperare rulează O SINGURĂ DATĂ pe sesiune, nu la fiecare
 // schimbare de pagină (care altfel lovea getSyncStatus/matches de fiecare dată).
 let sessionCaughtUp = false
+// Ultima sincronizare cu modificari aplicata cache-ului acestui client.
+let lastAppliedSyncAt = 0
 
 // Componentă invizibilă: rulează doar logica de polling. O montăm o singură
 // dată în AppShell, deci pollează indiferent pe ce pagină se află userul.
@@ -51,11 +53,17 @@ export function AutoSync() {
       runningRef.current = true
       try {
         const res = await triggerSync({ includeLive })
-        if (res.ran && res.result && res.result.updated > 0) {
-          // Sincronizarea modifică doar documentele din `matches`.
-          // Revalidarea tuturor cheilor SWR recitea inutil și users,
-          // predictions, groups, notificări și alte colecții pentru fiecare
-          // utilizator conectat. Reîmprospătăm strict ediția activă.
+        const syncAt = res.status.lastRunAt ?? 0
+        // Sincronizarea poate fi pornită de cron sau de alt utilizator.
+        // Dacă ultima execuție a schimbat scoruri, actualizăm cache-ul o singură
+        // dată pentru acel timestamp, chiar dacă acest client a fost throttled.
+        const hasNewScoreChanges =
+          (res.result?.updated ?? 0) > 0 ||
+          ((res.status.lastUpdatedCount ?? 0) > 0 && syncAt > lastAppliedSyncAt)
+
+        if (syncAt > lastAppliedSyncAt) lastAppliedSyncAt = syncAt
+        if (hasNewScoreChanges) {
+          // Revalidăm doar meciurile și sumarul clasamentului ediției active.
           await Promise.all([
             mutate(['matches', editionId]),
             mutate(['leaderboard-summaries', editionId]),
