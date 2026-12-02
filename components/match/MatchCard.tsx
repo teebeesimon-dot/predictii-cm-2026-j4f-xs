@@ -1,6 +1,7 @@
 import { CalendarClock, Lock } from 'lucide-react'
 import { MatchPredictionsLink } from '@/components/match/MatchPredictionsLink'
 import { TeamName } from '@/components/team-name'
+import { getTeamImage } from '@/lib/team-images'
 import { Card, CardContent } from '@/components/ui/card'
 import type { CompetitionId } from '@/lib/editions'
 import {
@@ -161,42 +162,30 @@ export function MatchCard({
         {status === 'upcoming' && displayKickoff && (
           <KickoffLabel match={match} />
         )}
-        <div
-          className={cn(
-            'mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3',
-            detailed && 'w-full gap-2 sm:gap-6',
-          )}
-        >
-          <div className="contents">
+        {detailed ? (
+          <div className="mt-5 grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-6">
+            <DetailTeam team={match.homeTeam} competition={competition} />
+            <MatchScore match={match} status={status} locked={locked} detailed />
+            <DetailTeam team={match.awayTeam} competition={competition} />
+          </div>
+        ) : (
+          <div className="mt-3 grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
             <TeamName
               team={match.homeTeam}
               competition={competition}
               align="right"
-              flagSize={detailed ? 40 : 20}
               wrap
-              className={cn(
-                'min-w-0 flex-1 justify-end font-heading font-bold',
-                detailed && 'text-lg sm:text-xl',
-              )}
+              className="min-w-0 justify-end font-heading font-bold"
             />
-            <MatchScore
-              match={match}
-              status={status}
-              locked={locked}
-              detailed={detailed}
-            />
+            <MatchScore match={match} status={status} locked={locked} />
             <TeamName
               team={match.awayTeam}
               competition={competition}
-              flagSize={detailed ? 80 : 20}
               wrap
-              className={cn(
-                'min-w-0 flex-1 font-heading font-bold',
-                detailed && 'text-lg sm:text-xl',
-              )}
+              className="min-w-0 font-heading font-bold"
             />
           </div>
-        </div>
+        )}
         {children}
       </CardContent>
     </Card>
@@ -213,5 +202,39 @@ export function MatchCard({
     >
       {renderedCard}
     </MatchPredictionsLink>
+  )
+}
+
+
+function DetailTeam({
+  team,
+  competition,
+}: {
+  team: string
+  competition: CompetitionId
+}) {
+  const logo = getTeamImage(team, competition, 80)
+
+  return (
+    <div className="flex min-w-0 flex-col items-center gap-3 text-center">
+      {logo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={logo}
+          alt=""
+          aria-hidden="true"
+          width={112}
+          height={112}
+          className="size-20 shrink-0 object-contain sm:size-28"
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <div className="size-20 shrink-0 sm:size-28" />
+      )}
+      <span className="w-full min-w-0 break-words font-heading text-base font-bold leading-tight sm:text-xl">
+        {team}
+      </span>
+    </div>
   )
 }
