@@ -123,20 +123,21 @@ export function MatchCard({
         {status === 'upcoming' && displayKickoff && (
           <KickoffLabel match={match} />
         )}
-        <div className="mt-3 grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+        <div className="mt-3 grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 sm:gap-4">
           <TeamName
             team={match.homeTeam}
             competition={competition}
-            align="right"
-            className="min-w-0 justify-end font-heading font-bold"
-            wrap
+            layout="stacked"
+            flagSize={80}
+            className="font-heading font-bold"
           />
           <MatchScore match={match} status={status} locked={locked} />
           <TeamName
             team={match.awayTeam}
             competition={competition}
-            className="min-w-0 font-heading font-bold"
-            wrap
+            layout="stacked"
+            flagSize={80}
+            className="font-heading font-bold"
           />
         </div>
         {children}
@@ -163,26 +164,39 @@ export function MatchCard({
           <KickoffLabel match={match} />
         )}
         {detailed ? (
-          <div className="mt-5 grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-6">
-            <DetailTeam team={match.homeTeam} competition={competition} />
-            <MatchScore match={match} status={status} locked={locked} detailed />
-            <DetailTeam team={match.awayTeam} competition={competition} />
-          </div>
-        ) : (
-          <div className="mt-3 grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+          <div className="mt-5 grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 sm:gap-6">
             <TeamName
               team={match.homeTeam}
               competition={competition}
-              align="right"
-              wrap
-              className="min-w-0 justify-end font-heading font-bold"
+              layout="stacked"
+              flagSize={80}
+              className="font-heading font-bold"
+            />
+            <MatchScore match={match} status={status} locked={locked} detailed />
+            <TeamName
+              team={match.awayTeam}
+              competition={competition}
+              layout="stacked"
+              flagSize={80}
+              className="font-heading font-bold"
+            />
+          </div>
+        ) : (
+          <div className="mt-3 grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 sm:gap-4">
+            <TeamName
+              team={match.homeTeam}
+              competition={competition}
+              layout="stacked"
+              flagSize={80}
+              className="font-heading font-bold"
             />
             <MatchScore match={match} status={status} locked={locked} />
             <TeamName
               team={match.awayTeam}
               competition={competition}
-              wrap
-              className="min-w-0 font-heading font-bold"
+              layout="stacked"
+              flagSize={80}
+              className="font-heading font-bold"
             />
           </div>
         )}
@@ -205,36 +219,3 @@ export function MatchCard({
   )
 }
 
-
-function DetailTeam({
-  team,
-  competition,
-}: {
-  team: string
-  competition: CompetitionId
-}) {
-  const logo = getTeamImage(team, competition, 80)
-
-  return (
-    <div className="flex min-w-0 flex-col items-center gap-3 text-center">
-      {logo ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={logo}
-          alt=""
-          aria-hidden="true"
-          width={112}
-          height={112}
-          className="size-20 shrink-0 object-contain sm:size-28"
-          loading="lazy"
-          decoding="async"
-        />
-      ) : (
-        <div className="size-20 shrink-0 sm:size-28" />
-      )}
-      <span className="w-full min-w-0 break-words font-heading text-base font-bold leading-tight sm:text-xl">
-        {team}
-      </span>
-    </div>
-  )
-}
