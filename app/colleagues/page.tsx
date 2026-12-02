@@ -115,12 +115,12 @@ function StageTabs({
 
   return (
     <Tabs defaultValue={defaultTab}>
-      <TabsList className="flex w-full flex-wrap justify-start gap-1 bg-transparent p-0">
+      <TabsList className="flex w-full max-w-full flex-nowrap justify-start gap-1 overflow-x-auto bg-transparent p-0">
         {stages.map((s) => (
           <TabsTrigger
             key={s.id}
             value={String(s.id)}
-            className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+            className="shrink-0 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
           >
             {s.name}
           </TabsTrigger>
