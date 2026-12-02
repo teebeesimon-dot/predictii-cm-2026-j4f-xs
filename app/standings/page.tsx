@@ -158,11 +158,11 @@ function StandingsContent() {
                   General
                 </TabsTrigger>
                 {stages.map((s) => (
-                  <TabsTrigger key={s.id} value={String(s.id)} className="flex-1">
+                  <TabsTrigger key={s.id} value={String(s.id)} className="shrink-0">
                     {s.short}
                   </TabsTrigger>
                 ))}
-                <TabsTrigger value="evolution" className="flex-1">
+                <TabsTrigger value="evolution" className="shrink-0">
                   Evoluție
                 </TabsTrigger>
               </TabsList>
