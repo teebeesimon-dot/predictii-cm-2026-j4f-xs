@@ -72,7 +72,7 @@ function StandingsContent() {
     return () => window.clearInterval(timer)
   }, [matches])
   const { data: predictions, isLoading: l3 } = useAllPredictions(undefined, activeTab === 'evolution' || !useAggregates)
-  const { data: summaries, isLoading: l4 } = useLeaderboardSummaries(useAggregates, hasLiveMatchWindow ? 30 * 1000 : 0)
+  const { data: summaries, isLoading: l4 } = useLeaderboardSummaries(useAggregates, 0)
   const { data: groups = [] } = useGroups()
 
   const [selectedGroupIds, setSelectedGroupIds] = useState<string[]>([])
@@ -127,10 +127,19 @@ function StandingsContent() {
       })
       .sort((a, b) => b.points - a.points || b.exact - a.exact || b.correct1x2 - a.correct1x2 || a.name.localeCompare(b.name))
     let lastPoints: number | null = null
+    let lastExact: number | null = null
     let lastRank = 0
     const ranked = rows.map((row, index) => {
-      const rank = lastPoints !== null && row.points === lastPoints ? lastRank : index + 1
-      if (lastPoints === null || row.points !== lastPoints) { lastPoints = row.points; lastRank = rank }
+      const tied =
+        lastPoints !== null &&
+        row.points === lastPoints &&
+        row.exact === lastExact
+      const rank = tied ? lastRank : index + 1
+      if (!tied) {
+        lastPoints = row.points
+        lastExact = row.exact
+        lastRank = rank
+      }
       return { ...row, rank }
     })
     return filterStandingRowsByGroups(ranked, groups, selectedGroupIds)
