@@ -352,19 +352,19 @@ function MatchRow({
           )}
         </div>
 
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 sm:gap-4">
           <TeamName
             team={match.homeTeam}
             competition={scheduler.competitionId}
-            align="right"
-            className="flex-1 justify-end font-semibold leading-tight"
-            wrap
+            layout="stacked"
+            flagSize={80}
+            className="text-sm font-semibold leading-tight sm:text-base"
           />
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1 pt-1">
             <Input
               inputMode="numeric"
               aria-label={`Scor ${match.homeTeam}`}
-              className="size-12 p-0 text-center font-heading text-lg font-bold"
+              className="size-10 p-0 text-center font-heading text-lg font-bold sm:size-12"
               value={entry?.home ?? ''}
               disabled={locked}
               onChange={(e) => onChange(match.id, 'home', e.target.value)}
@@ -373,7 +373,7 @@ function MatchRow({
             <Input
               inputMode="numeric"
               aria-label={`Scor ${match.awayTeam}`}
-              className="size-12 p-0 text-center font-heading text-lg font-bold"
+              className="size-10 p-0 text-center font-heading text-lg font-bold sm:size-12"
               value={entry?.away ?? ''}
               disabled={locked}
               onChange={(e) => onChange(match.id, 'away', e.target.value)}
@@ -382,8 +382,9 @@ function MatchRow({
           <TeamName
             team={match.awayTeam}
             competition={scheduler.competitionId}
-            className="flex-1 font-semibold leading-tight"
-            wrap
+            layout="stacked"
+            flagSize={80}
+            className="text-sm font-semibold leading-tight sm:text-base"
           />
         </div>
 
