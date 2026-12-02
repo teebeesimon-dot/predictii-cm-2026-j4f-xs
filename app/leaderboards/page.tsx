@@ -58,17 +58,17 @@ function LeaderboardsContent() {
                   <span className="hidden sm:inline">Scoruri exacte</span>
                   <span className="sm:hidden">Exacte</span>
                 </TabsTrigger>
-                <TabsTrigger value="accuracy" className="flex-1 gap-1.5">
+                <TabsTrigger value="accuracy" className="shrink-0 gap-1.5">
                   <BarChart2 className="size-3.5" />
                   <span className="hidden sm:inline">Acuratețe</span>
                   <span className="sm:hidden">Acuratețe</span>
                 </TabsTrigger>
-                <TabsTrigger value="monthly" className="flex-1 gap-1.5">
+                <TabsTrigger value="monthly" className="shrink-0 gap-1.5">
                   <Calendar className="size-3.5" />
                   <span className="hidden sm:inline">Lunar</span>
                   <span className="sm:hidden">Lunar</span>
                 </TabsTrigger>
-                <TabsTrigger value="competition" className="flex-1 gap-1.5">
+                <TabsTrigger value="competition" className="shrink-0 gap-1.5">
                   <LayoutList className="size-3.5" />
                   <span className="hidden sm:inline">Competiție</span>
                   <span className="sm:hidden">Comp.</span>
