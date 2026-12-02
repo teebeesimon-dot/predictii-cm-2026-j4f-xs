@@ -387,9 +387,9 @@ function MatchRow({
           />
         </div>
 
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           {hasResult ? (
-            <span className="text-xs font-medium text-muted-foreground">
+            <span className="min-w-0 text-xs font-medium text-muted-foreground">
               Rezultat oficial:{' '}
               <span className="font-bold text-foreground">
                 {match.homeScore} - {match.awayScore}
