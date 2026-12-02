@@ -66,6 +66,20 @@ jobs:
       - name: Sync Capacitor Android project
         run: pnpm exec cap sync android
 
+      - name: Verify native app URL configuration
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const config = JSON.parse(fs.readFileSync('android/app/src/main/assets/capacitor.config.json', 'utf8'));
+          if (config.server?.url !== 'https://test.skupa.ro') {
+            throw new Error('Unexpected Capacitor server.url: ' + config.server?.url);
+          }
+          if (!config.server?.allowNavigation?.includes('test.skupa.ro')) {
+            throw new Error('test.skupa.ro is missing from allowNavigation');
+          }
+          console.log('Verified Capacitor server.url and allowNavigation for test.skupa.ro');
+          NODE
+
       - name: Generate native Android launcher icons
         run: node scripts/generate-android-icons.mjs
 
@@ -78,7 +92,7 @@ jobs:
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SKUPA-closed-testing-v1.0.9
+          name: SKUPA-closed-testing-v1.0.10
           path: |
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/outputs/mapping/release/mapping.txt
