@@ -52,15 +52,23 @@ export function filterStandingRowsByGroups(
   if (!memberIds) return rows
 
   let lastPoints: number | null = null
+  let lastExact: number | null = null
   let lastRank = 0
   return rows
     .filter((row) => memberIds.has(row.userId))
     .map((row, index) => {
-      const rank = lastPoints !== null && row.points === lastPoints
-        ? lastRank
-        : index + 1
-      lastPoints = row.points
-      lastRank = rank
+      // Gruparea recalculeaza rangurile in subsetul selectat.
+      // Egalitatea se pastreaza doar daca punctele SI scorurile exacte sunt egale.
+      const tied =
+        lastPoints !== null &&
+        row.points === lastPoints &&
+        row.exact === lastExact
+      const rank = tied ? lastRank : index + 1
+      if (!tied) {
+        lastPoints = row.points
+        lastExact = row.exact
+        lastRank = rank
+      }
       return { ...row, rank }
     })
 }
