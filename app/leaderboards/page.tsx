@@ -52,8 +52,8 @@ function LeaderboardsContent() {
             </div>
           ) : (
             <Tabs defaultValue="exact">
-              <TabsList className="flex w-full flex-wrap">
-                <TabsTrigger value="exact" className="flex-1 gap-1.5">
+              <TabsList className="flex w-full max-w-full flex-nowrap justify-start overflow-x-auto">
+                <TabsTrigger value="exact" className="shrink-0 gap-1.5">
                   <Target className="size-3.5" />
                   <span className="hidden sm:inline">Scoruri exacte</span>
                   <span className="sm:hidden">Exacte</span>
