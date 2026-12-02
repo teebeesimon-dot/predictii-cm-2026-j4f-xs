@@ -74,10 +74,10 @@ jobs:
           if (config.server?.url !== 'https://test.skupa.ro') {
             throw new Error('Unexpected Capacitor server.url: ' + config.server?.url);
           }
-          if (!config.server?.allowNavigation?.includes('test.skupa.ro')) {
-            throw new Error('test.skupa.ro is missing from allowNavigation');
+          if (config.server?.allowNavigation) {
+            throw new Error('Unexpected allowNavigation override; match the Internal Testing navigation baseline');
           }
-          console.log('Verified Capacitor server.url and allowNavigation for test.skupa.ro');
+          console.log('Verified server.url for test.skupa.ro; using Capacitor default navigation policy');
           NODE
 
       - name: Generate native Android launcher icons
@@ -92,7 +92,7 @@ jobs:
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SKUPA-closed-testing-v1.0.10
+          name: SKUPA-closed-testing-v1.1.0
           path: |
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/outputs/mapping/release/mapping.txt

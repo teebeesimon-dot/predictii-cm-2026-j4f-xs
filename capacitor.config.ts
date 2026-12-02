@@ -1,7 +1,5 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
-const appHost = 'test.skupa.ro';
-
 const config: CapacitorConfig = {
   appId: 'ro.just4fun.predictii',
   appName: 'SKUPA',
@@ -13,9 +11,8 @@ const config: CapacitorConfig = {
   },
   server: {
     // Domeniu dedicat pentru Closed Testing, asociat ramurii de test in Vercel.
-    url: `https://${appHost}`,
+    url: 'https://test.skupa.ro',
     cleartext: false,
-    allowNavigation: [appHost],
   },
 };
 
