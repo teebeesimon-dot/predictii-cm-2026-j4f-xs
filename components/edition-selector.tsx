@@ -86,11 +86,11 @@ export function EditionSelector() {
   }
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex min-w-0 max-w-full items-center gap-1.5">
       {/* Competiție */}
       <DropdownMenu>
-        <DropdownMenuTrigger className="flex items-center gap-1 rounded-md border border-border bg-secondary px-2.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-secondary/70">
-          <span className="max-w-[120px] truncate">{competition.short}</span>
+        <DropdownMenuTrigger className="flex items-center gap-1 rounded-md border border-border bg-secondary px-2 py-1.5 text-xs font-semibold sm:px-2.5 text-foreground transition-colors hover:bg-secondary/70">
+          <span className="max-w-[clamp(64px,25vw,120px)] truncate">{competition.short}</span>
           <ChevronDown className="size-3.5 text-muted-foreground" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="min-w-44">
