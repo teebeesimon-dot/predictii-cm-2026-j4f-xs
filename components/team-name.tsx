@@ -70,7 +70,7 @@ export function TeamName({
   const nameEl = (
     <span
       className={cn(
-        wrap ? 'min-w-0 whitespace-normal break-words [overflow-wrap:anywhere]' : 'min-w-0 truncate',
+        wrap ? 'min-w-0 flex-1 whitespace-normal break-words [overflow-wrap:normal]' : 'min-w-0 truncate',
       )}
     >
       {team}
