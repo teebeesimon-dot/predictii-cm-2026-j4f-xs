@@ -61,14 +61,13 @@ export function AutoSync() {
           (res.result?.updated ?? 0) > 0 ||
           ((res.status.lastUpdatedCount ?? 0) > 0 && syncAt > lastAppliedSyncAt)
 
+        const hasMatchDataChanges = (res.result?.changes.length ?? 0) > 0
         if (syncAt > lastAppliedSyncAt) lastAppliedSyncAt = syncAt
-        if (hasNewScoreChanges) {
-          // Revalidăm doar meciurile și sumarul clasamentului ediției active.
-          await Promise.all([
-            mutate(['matches', editionId]),
-            mutate(['leaderboard-summaries', editionId]),
-          ])
-        }
+
+        // Datele meciului (scor/minut/status) pot fi actualizate live.
+        if (hasMatchDataChanges) await mutate(['matches', editionId])
+        // Sumarul clasamentului se revalidează numai după o schimbare de scor.
+        if (hasNewScoreChanges) await mutate(['leaderboard-summaries', editionId])
       } catch {
         // Eșec silențios: pollerul va reîncerca la următorul interval.
       } finally {
