@@ -1,6 +1,6 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
-const appHost = 'skupa-git-v0-secure-admin-endpoints-tiberiu-simon-s-projects.vercel.app';
+const appHost = 'test.skupa.ro';
 
 const config: CapacitorConfig = {
   appId: 'ro.just4fun.predictii',
@@ -12,8 +12,7 @@ const config: CapacitorConfig = {
     },
   },
   server: {
-    // Alias stabil pentru ramura de Closed Testing, nu URL-ul unei singure
-    // implementari Vercel care poate deveni vechi dupa urmatoarele deploy-uri.
+    // Domeniu dedicat pentru Closed Testing, asociat ramurii de test in Vercel.
     url: `https://${appHost}`,
     cleartext: false,
     allowNavigation: [appHost],
