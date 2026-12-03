@@ -103,7 +103,7 @@ export function useLeaderboardSummaries(enabled = true, refreshMs = 0) {
     revalidateOnReconnect: false,
     refreshInterval: refreshMs,
     refreshWhenHidden: false,
-    dedupingInterval: 1000,
+    dedupingInterval: DATA_DEDUPE_MS,
   })
 }
 
