@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { adminDeniedResponse, authorizeAdminRequest } from '@/lib/admin-auth'
 import { adminDb } from '@/lib/firebase-admin'
 import { rebuildUserLeaderboardSummary } from '@/lib/server/leaderboard-aggregates'
@@ -230,8 +231,13 @@ export async function POST(req: NextRequest) {
   })
 
   let summaryUpdated = true
-  try { await rebuildUserLeaderboardSummary(userId, editionId) }
-  catch (error) { summaryUpdated = false; console.error('[admin/set-prediction] summary rebuild failed', error) }
+  try {
+    await rebuildUserLeaderboardSummary(userId, editionId)
+    revalidateTag('leaderboard-summaries', 'max')
+  } catch (error) {
+    summaryUpdated = false
+    console.error('[admin/set-prediction] summary rebuild failed', error)
+  }
 
   const userData = (userDoc.data() ?? {}) as {
     name?: string
