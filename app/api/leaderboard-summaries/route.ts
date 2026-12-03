@@ -56,6 +56,18 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ editionId, summaries })
   } catch (error) {
     console.error('[leaderboard-summaries] read failed', error)
-    return NextResponse.json({ error: 'Nu am putut incarca statisticile clasamentului.' }, { status: 401 })
+    const quotaExceeded =
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      String(error.code) === '8'
+    return NextResponse.json(
+      {
+        error: quotaExceeded
+          ? 'Baza de date a atins temporar limita de citiri. Incearca din nou mai tarziu.'
+          : 'Nu am putut incarca statisticile clasamentului.',
+      },
+      { status: quotaExceeded ? 503 : 500 },
+    )
   }
 }
