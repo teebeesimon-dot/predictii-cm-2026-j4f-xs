@@ -60,7 +60,10 @@ export function TeamName({
           width={flagSize}
           height={flagSize}
           className={cn(
-            cn('max-h-full max-w-full object-contain', isClubLogo && 'mix-blend-multiply'),
+            cn(
+            'max-h-full max-w-full object-contain',
+            isClubLogo && 'rounded-full bg-white p-1 shadow-sm dark:bg-white',
+          ),
           )}
           loading="lazy"
           decoding="async"
