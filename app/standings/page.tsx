@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { useSearchParams } from 'next/navigation'
 import { AppShell } from '@/components/app-shell'
 import { useAuth } from '@/components/auth-provider'
@@ -48,11 +49,11 @@ function StandingsContent() {
       : 'general'
 
   const useAggregates = Boolean(auth.currentUser)
-  const { data: users, isLoading: l1 } = useUsers()
-  const { data: matches, isLoading: l2 } = useMatches()
+  const { data: users, isLoading: l1, error: usersError, mutate: retryUsers } = useUsers()
+  const { data: matches, isLoading: l2, error: matchesError, mutate: retryMatches } = useMatches()
   const [activeTab, setActiveTab] = useState(initialTab)
-  const { data: predictions, isLoading: l3 } = useAllPredictions(undefined, activeTab === 'evolution' || !useAggregates)
-  const { data: summaries, isLoading: l4 } = useLeaderboardSummaries(useAggregates, 0)
+  const { data: predictions, isLoading: l3, error: predictionsError, mutate: retryPredictions } = useAllPredictions(undefined, activeTab === 'evolution' || !useAggregates)
+  const { data: summaries, isLoading: l4, error: summariesError, mutate: retrySummaries } = useLeaderboardSummaries(useAggregates, 0)
   const { data: groups = [] } = useGroups()
 
   const [selectedGroupIds, setSelectedGroupIds] = useState<string[]>([])
@@ -149,7 +150,26 @@ function StandingsContent() {
               Statisticile agregate nu au fost initializate pentru aceasta editie. Intra in Administrare, apoi Sincronizare si ruleaza „Reconstruieste statisticile editiei”.
             </p>
           ) : null}
-          {loading || !ready ? (
+          {(usersError || matchesError || (useAggregates ? summariesError : predictionsError)) ? (
+            <div className="flex flex-col items-center gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-8 text-center">
+              <p className="font-semibold">Clasamentul nu a putut fi incarcat.</p>
+              <p className="max-w-xl text-sm text-muted-foreground">
+                {String((usersError || matchesError || (useAggregates ? summariesError : predictionsError))?.message || 'A aparut o eroare la citirea datelor.')}
+              </p>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  void Promise.all([
+                    retryUsers(),
+                    retryMatches(),
+                    useAggregates ? retrySummaries() : retryPredictions(),
+                  ])
+                }}
+              >
+                Reincearca
+              </Button>
+            </div>
+          ) : loading || !ready ? (
             <Skeleton className="h-64 w-full" />
           ) : (
             <Tabs value={activeTab} onValueChange={setActiveTab}>
