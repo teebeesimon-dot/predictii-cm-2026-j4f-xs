@@ -80,11 +80,10 @@ function DashboardContent() {
       memberIdsForSelectedGroups(
         groups,
         groups.map((group) => group.id),
-      ),
+      ) ?? new Set<string>(),
     [groups],
   )
-  const allowedUserIds =
-    user?.isAdmin ? undefined : groupMemberIds ?? undefined
+  const allowedUserIds = user?.isAdmin ? undefined : groupMemberIds
 
   // Scheduler-ul competiției curente: etape, termene, blocare/dezvăluire
   // (World Cup = termene fixe; Champions League = 1h înainte de primul meci).
