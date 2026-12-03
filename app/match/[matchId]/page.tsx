@@ -48,7 +48,7 @@ function MatchCenterContent() {
       memberIdsForSelectedGroups(
         groups,
         groups.map((group) => group.id),
-      ),
+      ) ?? new Set<string>(),
     [groups],
   )
 
@@ -109,7 +109,7 @@ function MatchCenterContent() {
     id: user?.id,
     isAdmin: user?.isAdmin,
     editionId: edition.id,
-    allowedUserIds: user?.isAdmin ? undefined : groupMemberIds ?? undefined
+    allowedUserIds: user?.isAdmin ? undefined : groupMemberIds,
   }
   const stageStandings = computeStandings(
     users,
