@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { adminDeniedResponse, authorizeAdminRequest } from '@/lib/admin-auth'
 import { adminDb } from '@/lib/firebase-admin'
 import { rebuildAffectedLeaderboardSummaries, rebuildEditionLeaderboardSummaries } from '@/lib/server/leaderboard-aggregates'
@@ -54,6 +55,7 @@ export async function POST(req: NextRequest) {
         console.error('[admin/update-match-result] edition summary rebuild failed', fallbackError)
       }
     }
+    if (summariesUpdated > 0) revalidateTag('leaderboard-summaries', 'max')
     return NextResponse.json({ ok: true, matchId, editionId, summariesUpdated, summaryRefreshMode })
   } catch (error) {
     console.error('[admin/update-match-result] failed', error)
