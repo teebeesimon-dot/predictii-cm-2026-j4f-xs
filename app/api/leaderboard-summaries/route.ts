@@ -36,7 +36,7 @@ const getCachedLeaderboardSource = unstable_cache(
     }
   },
   ['leaderboard-summaries-source'],
-  { revalidate: 300, tags: ['leaderboard-summaries'] },
+  { revalidate: 900, tags: ['leaderboard-summaries'] },
 )
 
 export async function GET(req: NextRequest) {
