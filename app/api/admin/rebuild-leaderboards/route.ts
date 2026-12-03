@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { adminDeniedResponse, authorizeAdminRequest } from '@/lib/admin-auth'
 import { rebuildEditionLeaderboardSummaries } from '@/lib/server/leaderboard-aggregates'
 
@@ -15,6 +16,7 @@ export async function POST(req: NextRequest) {
   }
   try {
     const result = await rebuildEditionLeaderboardSummaries(editionId)
+    revalidateTag('leaderboard-summaries', 'max')
     return NextResponse.json({ ok: true, ...result })
   } catch (error) {
     console.error('[admin/rebuild-leaderboards] failed', error)
