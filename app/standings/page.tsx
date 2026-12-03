@@ -61,18 +61,16 @@ function StandingsContent() {
       memberIdsForSelectedGroups(
         groups,
         groups.map((group) => group.id),
-      ),
+      ) ?? new Set<string>(),
     [groups],
   )
   const canViewGeneral =
-    user?.isAdmin === true ||
-    groupMemberIds === null ||
-    (user?.id ? groupMemberIds.has(user.id) : false)
+    user?.isAdmin === true || (user?.id ? groupMemberIds.has(user.id) : false)
   const viewer: StandingsViewer = {
     id: user?.id,
     isAdmin: user?.isAdmin,
     editionId,
-    allowedUserIds: user?.isAdmin ? undefined : groupMemberIds ?? undefined
+    allowedUserIds: user?.isAdmin ? undefined : groupMemberIds,
   }
 
   function rowsFor(stage?: StageId) {
