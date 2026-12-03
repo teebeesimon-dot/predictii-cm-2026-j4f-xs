@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { unstable_cache } from 'next/cache'
 import { adminAuth, adminDb } from '@/lib/firebase-admin'
 
 export const runtime = 'nodejs'
@@ -8,6 +9,35 @@ function bearerToken(req: NextRequest): string | null {
   const match = /^Bearer\s+(.+)$/i.exec(req.headers.get('authorization') || '')
   return match?.[1]?.trim() || null
 }
+
+type CachedLeaderboardSource = {
+  users: Array<{ id: string; data: Record<string, any> }>
+  groups: Array<{ members: string[] }>
+  summaries: Array<{ id: string; data: Record<string, any> }>
+}
+
+// Cache comun pentru toti participantii. Fara cache, fiecare deschidere a
+// clasamentului rescana integral users, groups si leaderboard_summaries,
+// consumand rapid cota zilnica Firestore.
+const getCachedLeaderboardSource = unstable_cache(
+  async (editionId: string): Promise<CachedLeaderboardSource> => {
+    const db = adminDb()
+    const [usersSnapshot, groupsSnapshot, summariesSnapshot] = await Promise.all([
+      db.collection('users').get(),
+      db.collection('groups').where('editionId', '==', editionId).get(),
+      db.collection('leaderboard_summaries').where('editionId', '==', editionId).get(),
+    ])
+    return {
+      users: usersSnapshot.docs.map((doc) => ({ id: doc.id, data: doc.data() })),
+      groups: groupsSnapshot.docs.map((doc) => ({
+        members: (doc.data().members ?? []) as string[],
+      })),
+      summaries: summariesSnapshot.docs.map((doc) => ({ id: doc.id, data: doc.data() })),
+    }
+  },
+  ['leaderboard-summaries-source'],
+  { revalidate: 300, tags: ['leaderboard-summaries'] },
+)
 
 export async function GET(req: NextRequest) {
   const token = bearerToken(req)
@@ -29,19 +59,15 @@ export async function GET(req: NextRequest) {
     const viewerDoc = profiles.docs[0]
     const viewer = viewerDoc.data()
     const isAdmin = viewer.isAdmin === true || viewer.role === 'admin'
-    const [usersSnapshot, groupsSnapshot, summariesSnapshot] = await Promise.all([
-      db.collection('users').get(),
-      db.collection('groups').where('editionId', '==', editionId).get(),
-      db.collection('leaderboard_summaries').where('editionId', '==', editionId).get(),
-    ])
+    const source = await getCachedLeaderboardSource(editionId)
     const groupMemberIds = new Set<string>()
-    for (const group of groupsSnapshot.docs) {
-      for (const memberId of (group.data().members ?? []) as string[]) groupMemberIds.add(memberId)
+    for (const group of source.groups) {
+      for (const memberId of group.members) groupMemberIds.add(memberId)
     }
     const viewerInGroup = groupMemberIds.has(viewerDoc.id)
-    const usersById = new Map(usersSnapshot.docs.map((doc) => [doc.id, doc.data()]))
-    const summaries = summariesSnapshot.docs.flatMap((summaryDoc) => {
-      const userId = String(summaryDoc.data().userId ?? '')
+    const usersById = new Map(source.users.map((user) => [user.id, user.data]))
+    const summaries = source.summaries.flatMap((summaryDoc) => {
+      const userId = String(summaryDoc.data.userId ?? '')
       const participant = usersById.get(userId)
       if (!participant || participant.viewOnly === true || participant.username === 'admin' || String(participant.name ?? '').toLowerCase() === 'administrator') return []
       const participantAdmin = participant.isAdmin === true || participant.role === 'admin'
@@ -49,9 +75,9 @@ export async function GET(req: NextRequest) {
         ? participant.access?.[editionId] !== false
         : participant.access?.[editionId] === true)
       if (!hasAccess) return []
-      if (!isAdmin && (!viewerInGroup || !groupMemberIds.has(userId))) return []
+      if (!isAdmin && source.groups.length > 0 && (!viewerInGroup || !groupMemberIds.has(userId))) return []
       if (!isAdmin && participant.hideFromStandings === true && userId !== viewerDoc.id) return []
-      return [{ id: summaryDoc.id, ...summaryDoc.data() }]
+      return [{ id: summaryDoc.id, ...summaryDoc.data }]
     })
     return NextResponse.json({ editionId, summaries })
   } catch (error) {
