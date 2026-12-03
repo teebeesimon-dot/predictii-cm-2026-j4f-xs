@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { runResultsSync } from '@/lib/sync-results'
 
 // Acest endpoint este apelat de cron-ul extern gratuit (ex. cron-job.org) la
@@ -45,6 +46,7 @@ async function handle(req: NextRequest) {
   const includeLive = req.nextUrl.searchParams.get('includeLive') === '1'
 
   const result = await runResultsSync({ includeLive })
+  if (result.ok && result.updated > 0) revalidateTag('leaderboard-summaries', 'max')
   return NextResponse.json(result, { status: result.ok ? 200 : 500 })
 }
 
