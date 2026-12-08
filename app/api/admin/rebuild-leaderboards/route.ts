@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   }
   try {
     const result = await rebuildEditionLeaderboardSummaries(editionId)
-    revalidateTag('leaderboard-summaries', 'max')
+    revalidateTag('leaderboard-summaries', { expire: 0 })
     return NextResponse.json({ ok: true, ...result })
   } catch (error) {
     console.error('[admin/rebuild-leaderboards] failed', error)
