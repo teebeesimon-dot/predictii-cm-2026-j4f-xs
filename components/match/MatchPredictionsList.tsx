@@ -1,4 +1,4 @@
-import { CheckCircle2, PencilLine } from 'lucide-react'
+import { CheckCircle2, Star } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import {
   hasEditionAccess,
@@ -114,18 +114,17 @@ export function MatchPredictionsList({
                 </span>
               )}
               {prediction?.editedByAdmin && (
-                <Badge
-                  variant="secondary"
-                  className="gap-1 px-1.5 py-0 text-[10px] font-bold"
+                <span
+                  className="inline-flex items-center text-amber-500"
                   title={
                     prediction.editedByAdminName
-                      ? `Modificat de admin (${prediction.editedByAdminName})`
-                      : 'Modificat de admin'
+                      ? `Pronostic modificat de administrator (${prediction.editedByAdminName})`
+                      : 'Pronostic modificat de administrator'
                   }
+                  aria-label="Pronostic modificat de administrator"
                 >
-                  <PencilLine className="size-3" />
-                  Admin
-                </Badge>
+                  <Star className="size-3.5 fill-current" />
+                </span>
               )}
               {exact && (
                 <Badge className="gap-1 bg-primary px-1.5 py-0 text-[10px] font-bold text-primary-foreground">
