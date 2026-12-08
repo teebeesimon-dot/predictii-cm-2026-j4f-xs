@@ -99,13 +99,13 @@ async function fetchLeaderboardSummaries(editionId: string): Promise<Leaderboard
 export function useLeaderboardSummaries(enabled = true, refreshMs = 0) {
   const { editionId } = useEdition()
   return useSWR(enabled ? ['leaderboard-summaries', editionId] : null, () => fetchLeaderboardSummaries(editionId), {
-    // Clasamentul trebuie revalidat la revenirea in aplicatie. Altfel WebView
-    // poate pastra in cache punctajele vechi dupa redeschidere.
-    revalidateOnFocus: true,
-    revalidateOnReconnect: true,
+    // Nu declansam citiri Firestore la fiecare focus/reconnect al WebView.
+    // Revalidarea ramane controlata explicit, pentru a evita rafale de cereri.
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
     refreshInterval: refreshMs,
     refreshWhenHidden: false,
-    dedupingInterval: 30 * 1000,
+    dedupingInterval: 5 * 60 * 1000,
   })
 }
 
