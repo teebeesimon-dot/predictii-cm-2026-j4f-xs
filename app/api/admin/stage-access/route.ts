@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { authorizeAdminRequest } from '@/lib/admin-auth'
-import { adminDb } from '@/lib/firebase-admin'
+import { adminDb } from '@/lib/firebase-admin-notifications'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
