@@ -233,7 +233,7 @@ export async function POST(req: NextRequest) {
   let summaryUpdated = true
   try {
     await rebuildUserLeaderboardSummary(userId, editionId)
-    revalidateTag('leaderboard-summaries', 'max')
+    revalidateTag('leaderboard-summaries', { expire: 0 })
   } catch (error) {
     summaryUpdated = false
     console.error('[admin/set-prediction] summary rebuild failed', error)
