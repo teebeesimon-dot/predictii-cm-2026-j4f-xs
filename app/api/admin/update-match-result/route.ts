@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
         console.error('[admin/update-match-result] edition summary rebuild failed', fallbackError)
       }
     }
-    if (summariesUpdated > 0) revalidateTag('leaderboard-summaries', { expire: 0 })
+    if (summariesUpdated > 0) revalidateTag('leaderboard-summaries', 'max')
     return NextResponse.json({ ok: true, matchId, editionId, summariesUpdated, summaryRefreshMode })
   } catch (error) {
     console.error('[admin/update-match-result] failed', error)
