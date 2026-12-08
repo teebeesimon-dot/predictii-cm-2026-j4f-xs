@@ -99,11 +99,13 @@ async function fetchLeaderboardSummaries(editionId: string): Promise<Leaderboard
 export function useLeaderboardSummaries(enabled = true, refreshMs = 0) {
   const { editionId } = useEdition()
   return useSWR(enabled ? ['leaderboard-summaries', editionId] : null, () => fetchLeaderboardSummaries(editionId), {
-    revalidateOnFocus: false,
-    revalidateOnReconnect: false,
+    // Clasamentul trebuie revalidat la revenirea in aplicatie. Altfel WebView
+    // poate pastra in cache punctajele vechi dupa redeschidere.
+    revalidateOnFocus: true,
+    revalidateOnReconnect: true,
     refreshInterval: refreshMs,
     refreshWhenHidden: false,
-    dedupingInterval: DATA_DEDUPE_MS,
+    dedupingInterval: 30 * 1000,
   })
 }
 
