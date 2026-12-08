@@ -283,8 +283,6 @@ function PredictionsContent() {
                                 onChange={setEntry}
                                 onSave={handleSave}
                                 scheduler={scheduler}
-                        locked={isMatchLocked(m)}
-                              locked={isMatchLocked(m)}
                                 locked={isMatchLocked(m)}
                               />
                             ))
@@ -310,7 +308,6 @@ function PredictionsContent() {
                               onChange={setEntry}
                               onSave={handleSave}
                               scheduler={scheduler}
-                        locked={isMatchLocked(m)}
                               locked={isMatchLocked(m)}
                             />
                           ))}
