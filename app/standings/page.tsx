@@ -7,7 +7,6 @@ import { AppShell } from '@/components/app-shell'
 import { useAuth } from '@/components/auth-provider'
 import { useMatches, useUsers, useAllPredictions, useGroups, useLeaderboardSummaries } from '@/lib/hooks'
 import { useEdition } from '@/components/edition-provider'
-import { auth } from '@/lib/firebase'
 import {
   computeStandings,
   computePositionHistory,
@@ -48,7 +47,9 @@ function StandingsContent() {
       ? stageParam
       : 'general'
 
-  const useAggregates = Boolean(auth.currentUser)
+  // Folosim calculul direct din pronosticuri, ca in versiunea stabila.
+  // Endpoint-ul agregat provoaca RESOURCE_EXHAUSTED in proiectul Firebase.
+  const useAggregates = false
   const { data: users, isLoading: l1, error: usersError, mutate: retryUsers } = useUsers()
   const { data: matches, isLoading: l2, error: matchesError, mutate: retryMatches } = useMatches()
   const [activeTab, setActiveTab] = useState(initialTab)
