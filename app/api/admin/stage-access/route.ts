@@ -1,87 +1,34 @@
 import { type NextRequest, NextResponse } from 'next/server'
-import { authorizeAdminRequest } from '@/lib/admin-auth'
-import { adminDb } from '@/lib/firebase-admin-firestore'
+import { MANUAL_STAGE_OVERRIDES } from '@/lib/manual-stage-overrides'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
+// Starea etapelor vine din configuratia versionata a proiectului, nu din
+// Firestore. Astfel citirea nu consuma cota bazei de date.
 export async function GET(req: NextRequest) {
   const editionId = req.nextUrl.searchParams.get('editionId')?.trim()
   if (!editionId) {
     return NextResponse.json({ error: 'Lipsește editionId.' }, { status: 400 })
   }
 
-  try {
-    const snapshot = await adminDb()
-      .collection('stageOverrides')
-      .where('editionId', '==', editionId)
-      .get()
-    const overrides = snapshot.docs.map((item) => ({
-      stageId: Number(item.data().stageId),
-      editionId: String(item.data().editionId),
-      isOpen: item.data().isOpen === true,
-      updatedAt: Number(item.data().updatedAt ?? 0),
-      updatedBy: typeof item.data().updatedBy === 'string' ? item.data().updatedBy : undefined,
-    }))
-    return NextResponse.json({ overrides })
-  } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Eroare la citirea etapelor.' },
-      { status: 500 },
-    )
-  }
+  const editionOverrides = MANUAL_STAGE_OVERRIDES[editionId] ?? {}
+  const overrides = Object.entries(editionOverrides).map(([stage, isOpen]) => ({
+    editionId,
+    stageId: Number(stage),
+    isOpen,
+    updatedAt: 0,
+    updatedBy: 'Configuratie manuala',
+  }))
+
+  return NextResponse.json({ overrides })
 }
 
-export async function POST(req: NextRequest) {
-  const body = (await req.json().catch(() => ({}))) as {
-    actorId?: string
-    editionId?: string
-    stageId?: number
-    isOpen?: boolean
-  }
-
-  let auth
-  try {
-    auth = await authorizeAdminRequest(req, body.actorId)
-  } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Eroare la autorizare.' },
-      { status: 500 },
-    )
-  }
-  if (!auth.ok) {
-    return NextResponse.json(
-      { error: auth.reason ?? 'Neautorizat.' },
-      { status: 403 },
-    )
-  }
-
-  const editionId = String(body.editionId ?? '').trim()
-  const stageId = Number(body.stageId)
-  if (!editionId || !Number.isInteger(stageId) || stageId < 1 || typeof body.isOpen !== 'boolean') {
-    return NextResponse.json({ error: 'Date invalide pentru etapa selectată.' }, { status: 400 })
-  }
-
-  try {
-    const updatedAt = Date.now()
-    const override = {
-      editionId,
-      stageId,
-      isOpen: body.isOpen,
-      updatedAt,
-      updatedBy: auth.actorName ?? 'Administrator',
-      updatedById: auth.actorId ?? null,
-    }
-    await adminDb()
-      .collection('stageOverrides')
-      .doc(editionId + '_' + stageId)
-      .set(override, { merge: true })
-
-    return NextResponse.json({ success: true, override })
-  } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Eroare la salvarea etapei.' },
-      { status: 500 },
-    )
-  }
+// Modificarile se fac intentionat in lib/manual-stage-overrides.ts si se
+// publica prin deployment. Nu mai scriem in colectia Firestore stageOverrides.
+export async function POST() {
+  return NextResponse.json(
+    { error: 'Etapele se modifica manual in configuratia proiectului.' },
+    { status: 405 },
+  )
 }
