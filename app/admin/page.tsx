@@ -76,6 +76,7 @@ import {
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu'
 import { SyncPanel } from '@/components/sync-panel'
+import { StageAccessManager } from '@/components/admin/stage-access-manager'
 import { formatKickoff } from '@/lib/utils'
 import {
   PlusCircle,
@@ -118,6 +119,7 @@ export default function AdminPage() {
 
 function AdminContent() {
   const { editionId, edition } = useEdition()
+  const { user: adminUser } = useAuth()
   const { data: matches, isLoading, mutate } = useMatches()
   const { data: users, isLoading: usersLoading, mutate: mutateUsers } = useUsers()
   const { data: predictions } = useAllPredictions()
@@ -128,6 +130,7 @@ function AdminContent() {
     { value: 'results', label: 'Rezultate' },
     { value: 'sync', label: 'Sincronizare' },
     { value: 'completion', label: 'Completare' },
+    { value: 'stage-access', label: 'Deblocare etape' },
     { value: 'predictions', label: 'Pronosticuri' },
     { value: 'add', label: 'Adaugă meci' },
     { value: 'users', label: 'Participanți' },
@@ -329,6 +332,14 @@ function AdminContent() {
             matches={matches}
             predictions={predictions}
             loading={isLoading || usersLoading}
+          />
+        </TabsContent>
+
+        <TabsContent value="stage-access" className="mt-4">
+          <StageAccessManager
+            editionId={editionId}
+            matches={matches ?? []}
+            adminId={adminUser?.id ?? ''}
           />
         </TabsContent>
 

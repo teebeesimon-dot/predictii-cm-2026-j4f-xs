@@ -236,6 +236,34 @@ export async function savePrediction(
   if (userData && !hasEditionAccess(userData, editionId)) {
     throw new Error('Nu ai acces la această competiție.')
   }
+  const accessResponse = await fetch(
+    '/api/admin/stage-access?editionId=' + encodeURIComponent(editionId),
+    { cache: 'no-store' },
+  )
+  if (!accessResponse.ok) {
+    throw new PredictionLockedError('Nu am putut verifica accesul la pronosticuri. Încearcă din nou.')
+  }
+  const accessData = (await accessResponse.json()) as {
+    overrides?: Array<{ stageId: number; isOpen: boolean }>
+  }
+  const stageOverride = (accessData.overrides ?? []).find(
+    (item) => item.stageId === match.stage,
+  )
+
+  if (stageOverride && !stageOverride.isOpen) {
+    throw new PredictionLockedError('Administratorul a închis pronosticurile pentru această etapă.')
+  }
+
+  if (stageOverride?.isOpen) {
+    if (match.homeScore !== null || match.awayScore !== null) {
+      throw new PredictionLockedError('Meciul are deja un rezultat introdus. Pronosticul este blocat.')
+    }
+    const existingPrediction = await getDoc(doc(db, 'predictions', userId + '_' + matchId))
+    if (existingPrediction.exists()) {
+      throw new PredictionLockedError('Ai deja un pronostic salvat pentru acest meci. În perioada de recuperare nu poate fi modificat.')
+    }
+  }
+
   if (new Date(match.kickoff).getTime() <= Date.now()) {
     throw new PredictionLockedError()
   }

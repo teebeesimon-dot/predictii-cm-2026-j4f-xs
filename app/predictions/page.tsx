@@ -8,6 +8,7 @@ import { useMatches, useUserPredictions } from '@/lib/hooks'
 import { useEdition } from '@/components/edition-provider'
 import { buildScheduler, type Scheduler } from '@/lib/schedule'
 import { savePrediction, PredictionLockedError } from '@/lib/data'
+import { fetchStageOverrides, type StageOverrideMap } from '@/lib/stage-access'
 import {
   KNOCKOUT_ROUNDS,
   KNOCKOUT_DEADLINES,
@@ -49,6 +50,7 @@ function PredictionsContent() {
   const isWorldCup = scheduler.competitionId === 'wc'
 
   const [entries, setEntries] = useState<Record<string, Entry>>({})
+  const [stageOverrides, setStageOverrides] = useState<StageOverrideMap>({})
   const [saving, setSaving] = useState<Record<string, boolean>>({})
   // Tab-ul ales manual de utilizator; cât timp e null se afișează etapa în
   // curs (prima cu termenul neexpirat), deci după ce o etapă se blochează se
@@ -59,6 +61,20 @@ function PredictionsContent() {
     null,
   )
   const selectedMatchId = searchParams.get('match')
+
+  useEffect(() => {
+    let cancelled = false
+    fetchStageOverrides(editionId)
+      .then((overrides) => {
+        if (!cancelled) setStageOverrides(overrides)
+      })
+      .catch(() => {
+        if (!cancelled) setStageOverrides({})
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [editionId])
 
   // seed entries from saved predictions
   useEffect(() => {
@@ -111,6 +127,17 @@ function PredictionsContent() {
     }
     return map
   }, [matches])
+
+  function isMatchLocked(match: Match): boolean {
+    const override = stageOverrides[match.stage]
+    if (!override) return scheduler.isLocked(match)
+    if (!override.isOpen) return true
+
+    const hasResult = match.homeScore !== null || match.awayScore !== null
+    const alreadyPredicted = (predictions ?? []).some((p) => p.matchId === match.id)
+    const hasStarted = new Date(match.kickoff).getTime() <= Date.now()
+    return hasResult || alreadyPredicted || hasStarted
+  }
 
   function setEntry(matchId: string, field: 'home' | 'away', value: string) {
     const clean = value.replace(/[^0-9]/g, '').slice(0, 2)
@@ -256,6 +283,9 @@ function PredictionsContent() {
                                 onChange={setEntry}
                                 onSave={handleSave}
                                 scheduler={scheduler}
+                        locked={isMatchLocked(m)}
+                              locked={isMatchLocked(m)}
+                                locked={isMatchLocked(m)}
                               />
                             ))
                           )}
@@ -280,6 +310,8 @@ function PredictionsContent() {
                               onChange={setEntry}
                               onSave={handleSave}
                               scheduler={scheduler}
+                        locked={isMatchLocked(m)}
+                              locked={isMatchLocked(m)}
                             />
                           ))}
                       </div>
@@ -297,6 +329,7 @@ function PredictionsContent() {
                         onChange={setEntry}
                         onSave={handleSave}
                         scheduler={scheduler}
+                        locked={isMatchLocked(m)}
                       />
                     ))}
                   </div>
@@ -318,6 +351,7 @@ function MatchRow({
   onChange,
   onSave,
   scheduler,
+  locked,
 }: {
   match: Match
   highlighted: boolean
@@ -326,8 +360,8 @@ function MatchRow({
   onChange: (id: string, field: 'home' | 'away', value: string) => void
   onSave: (m: Match) => void
   scheduler: Scheduler
+  locked: boolean
 }) {
-  const locked = scheduler.isLocked(match)
   const hasResult = match.homeScore !== null && match.awayScore !== null
 
   return (
