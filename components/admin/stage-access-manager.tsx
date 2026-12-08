@@ -2,19 +2,17 @@
 
 import { useEffect, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import type { Match } from '@/lib/types'
 import { buildScheduler } from '@/lib/schedule'
 import { stagesForEdition } from '@/lib/stages'
 import { fetchStageOverrides, type StageOverrideMap } from '@/lib/stage-access'
-import { Lock, Unlock, Loader2 } from 'lucide-react'
+import { Lock, Unlock } from 'lucide-react'
 import { toast } from 'sonner'
 
 export function StageAccessManager({
   editionId,
   matches,
-  adminId,
 }: {
   editionId: string
   matches: Match[]
@@ -22,7 +20,6 @@ export function StageAccessManager({
 }) {
   const [overrides, setOverrides] = useState<StageOverrideMap>({})
   const [loading, setLoading] = useState(true)
-  const [busyStage, setBusyStage] = useState<number | null>(null)
   const scheduler = buildScheduler(editionId, matches)
 
   useEffect(() => {
@@ -43,34 +40,6 @@ export function StageAccessManager({
     }
   }, [editionId])
 
-  async function toggleStage(stageId: number, isOpen: boolean) {
-    if (!adminId) {
-      toast.error('Nu am putut identifica administratorul.')
-      return
-    }
-    setBusyStage(stageId)
-    try {
-      const response = await fetch('/api/admin/stage-access', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ actorId: adminId, editionId, stageId, isOpen }),
-      })
-      const data = (await response.json().catch(() => ({}))) as {
-        error?: string
-        override?: StageOverrideMap[number]
-      }
-      if (!response.ok || !data.override) {
-        throw new Error(data.error || 'Nu am putut modifica accesul etapei.')
-      }
-      setOverrides((current) => ({ ...current, [stageId]: data.override! }))
-      toast.success(isOpen ? 'Pronosticurile etapei au fost deblocate.' : 'Pronosticurile etapei au fost închise.')
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Eroare la modificarea etapei.')
-    } finally {
-      setBusyStage(null)
-    }
-  }
-
   const stages = stagesForEdition(editionId)
 
   return (
@@ -79,7 +48,7 @@ export function StageAccessManager({
         <CardHeader>
           <CardTitle>Deblocare pronosticuri pe etapă</CardTitle>
           <CardDescription>
-            Deblocarea este globală pentru toți participanții. În perioada de recuperare se pot completa doar pronosticurile lipsă, pentru meciurile care nu au început și nu au rezultat introdus.
+            Starea etapelor se controleaza manual din configuratia proiectului. Dupa modificare, publicarea unui deployment aplica setarea tuturor participantilor. La redeschidere se pot completa doar pronosticurile lipsa, pentru meciurile care nu au inceput si nu au rezultat introdus.
           </CardDescription>
         </CardHeader>
       </Card>
@@ -105,7 +74,6 @@ export function StageAccessManager({
           const matchesWithResults = stageMatches.filter(
             (match) => match.homeScore !== null || match.awayScore !== null,
           ).length
-          const nextOpen = !isOpen
 
           return (
             <Card key={stage.id}>
@@ -116,42 +84,27 @@ export function StageAccessManager({
                     <Badge variant={isOpen ? 'default' : 'secondary'}>
                       {override
                         ? override.isOpen
-                          ? 'Deblocată manual'
-                          : 'Închisă manual'
+                          ? 'Deblocata manual'
+                          : 'Inchisa manual'
                         : isOpen
-                          ? 'Deschisă conform calendarului'
-                          : 'Închisă conform calendarului'}
+                          ? 'Deschisa conform calendarului'
+                          : 'Inchisa conform calendarului'}
                     </Badge>
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">{stage.label}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {eligibleMatches} meciuri eligibile pentru completare · {matchesWithResults} cu rezultat · {stageMatches.length} în total
                   </p>
-                  {override?.updatedAt ? (
+                  {override ? (
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Ultima modificare: {new Date(override.updatedAt).toLocaleString('ro-RO')} {override.updatedBy ? 'de ' + override.updatedBy : ''}
+                      Setare manuala in configuratia proiectului
                     </p>
                   ) : null}
                 </div>
-                <Button
-                  className="shrink-0"
-                  variant={nextOpen ? 'default' : 'destructive'}
-                  disabled={busyStage === stage.id || stageMatches.length === 0}
-                  onClick={() => toggleStage(stage.id, nextOpen)}
-                >
-                  {busyStage === stage.id ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : nextOpen ? (
-                    <Unlock className="size-4" />
-                  ) : (
-                    <Lock className="size-4" />
-                  )}
-                  {busyStage === stage.id
-                    ? 'Se salvează...'
-                    : nextOpen
-                      ? 'Deblochează etapa'
-                      : 'Închide etapa'}
-                </Button>
+                <div className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
+                  {isOpen ? <Unlock className="size-4" /> : <Lock className="size-4" />}
+                  {override ? 'Control manual' : 'Control automat'}
+                </div>
               </CardContent>
             </Card>
           )
