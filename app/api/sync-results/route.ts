@@ -46,7 +46,7 @@ async function handle(req: NextRequest) {
   const includeLive = req.nextUrl.searchParams.get('includeLive') === '1'
 
   const result = await runResultsSync({ includeLive })
-  if (result.ok && result.updated > 0) revalidateTag('leaderboard-summaries', 'max')
+  if (result.ok && result.updated > 0) revalidateTag('leaderboard-summaries', { expire: 0 })
   return NextResponse.json(result, { status: result.ok ? 200 : 500 })
 }
 
